@@ -1,0 +1,193 @@
+---
+layout: post
+title:  "Ordstige: Five-letter word ladders in Danish"
+date:   2026-12-10 09:00:00 +0100
+categories: danish language algorithms
+excerpt: Exploring five-letter word ladders (ordstiger) in the Danish language by building a graph of 7,792 words.
+image: /assets/images/ordstige/mager-neighborhood.png
+---
+
+Donald Knuth calculated all the 5-letter word ladders for English ([Wikipedia](https://en.wikipedia.org/wiki/Word_ladder#Five-letter_word_ladders)).
+
+I will attempt to do so for Danish using my dictionary from 2019 (the same one I used in [The Danish language and UUIDs]({% post_url 2022-01-29-danish-language-uuids %})).
+
+But first, I need to find all the 5-letter words in the Danish language.
+
+```python
+import csv
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import networkx as nx
+import pandas as pd
+from tqdm.auto import tqdm
+```
+
+## 1. Extract 5-Letter Words
+
+My dictionary file is a CSV file, with entries like:
+
+```text
+A-aktie;A-aktierne;sb.
+A-aktie;A-aktiernes;sb.
+A-aktie;A-aktier;sb.
+A-aktie;A-aktiers;sb.
+ab;ab;præp.
+abandonnere;abandonnere;vb.
+abandonnere;abandonner;vb.
+abandonnere;abandonneret;vb.
+abandonnere;abandonnerer;vb.
+abandonnere;abandonnerende;vb.
+```
+
+So — I need to look in the first two columns of the CSV for 5-letter words.
+
+```python
+DICTIONARY_PATH = Path("dictionary.txt")
+WORD_LENGTH = 5
+
+with DICTIONARY_PATH.open(encoding="utf-8", newline="") as f:
+    reader = csv.reader(f, delimiter=";")
+    words = sorted(
+        {
+            col.lower()
+            for row in reader
+            for col in row
+            if len(col) == WORD_LENGTH and col.isalpha()
+        }
+    )
+
+print(f"Extracted {len(words):,} unique {WORD_LENGTH}-letter words")
+words[:15]
+```
+
+```text
+Extracted 7,792 unique 5-letter words
+
+['abbed', 'abede', 'abens', 'abers', 'abort', 'acces', 'adder', 'adels',
+ 'adled', 'adlen', 'adler', 'adles', 'adlet', 'adlyd', 'adlød']
+```
+
+## 2. Find Neighbor Pairs & Build the Graph
+
+If you change a single letter in the word and get another valid word, you have made a single step in the ladder. I'll build a graph of the words, and connect them if their Hamming distance is 1 (you change exactly one letter in the word).
+
+```python
+def is_neighbor(a: str, b: str) -> bool:
+    diffs = 0
+    for c1, c2 in zip(a, b):
+        if c1 != c2:
+            diffs += 1
+            if diffs > 1:
+                return False
+    return diffs == 1
+
+# This is not the most efficient way to calculate this, so I've wrapped it in a progress bar
+edges = []
+for i, a in enumerate(tqdm(words, desc="Finding neighbors")):
+    for b in words[i + 1 :]:
+        if is_neighbor(a, b):
+            edges.append((a, b))
+
+G = nx.Graph()
+G.add_nodes_from(words)
+G.add_edges_from(edges)
+
+print(f"Graph built with {G.number_of_nodes():,} nodes and {G.number_of_edges():,} edges")
+```
+
+```text
+Graph built with 7,792 nodes and 24,001 edges
+```
+
+## 3. Connected Components & Word Degrees
+
+I'm curious — are all words connected, or do we have words that cannot be changed to any other word? (*Spoiler: plenty of words have no neighbor.*)
+
+```python
+components = sorted(nx.connected_components(G), key=len, reverse=True)
+node_to_component = {}
+component_sizes = {}
+
+for comp_id, comp in enumerate(components):
+    component_sizes[comp_id] = len(comp)
+    for word in comp:
+        node_to_component[word] = comp_id
+
+nodes_df = pd.DataFrame(
+    {
+        "word": words,
+        "degree": [G.degree(w) for w in words],
+        "component_id": [node_to_component[w] for w in words],
+        "component_size": [component_sizes[node_to_component[w]] for w in words],
+    }
+)
+edges_df = pd.DataFrame(edges, columns=["source", "target"])
+
+isolated_count = int((nodes_df["degree"] == 0).sum())
+print(f"Connected components : {len(components):,}")
+print(f"Largest component    : {len(components[0]):,} words ({len(components[0]) / len(words):.1%})")
+print(f"Isolated words       : {isolated_count:,} ({isolated_count / len(words):.1%})")
+print(f"Average degree       : {nodes_df['degree'].mean():.2f}")
+print(f"Max degree           : {nodes_df['degree'].max()}")
+
+nodes_df.sort_values("degree", ascending=False).head(3)
+```
+
+```text
+Connected components : 949
+Largest component    : 6,576 words (84.4%)
+Isolated words       : 786 (10.1%)
+Average degree       : 6.16
+Max degree           : 27
+```
+
+| Word | Degree | Component ID | Component Size |
+| :--- | ---: | ---: | ---: |
+| `mager` | 27 | 0 | 6,576 |
+| `rager` | 27 | 0 | 6,576 |
+| `mages` | 26 | 0 | 6,576 |
+
+## 4. Visualize a Word's Neighborhood
+
+So — almost 5 in 6 words can reach one another. Below are all the possible single-letter edits for the most "connected" word, *mager*.
+
+Somewhat upsetting, 786 words have no neighbor, and therefore cannot be used in a game of *ordstige*.
+
+![1-Hop Neighborhood of 'mager' (27 neighbors)](/assets/images/ordstige/mager-neighborhood.png)
+<p class="img-text">1-hop neighborhood of "mager", with 27 direct single-letter neighbors.</p>
+
+## 5. Connected Components & Their Sizes
+
+How are the words split across connected components? Below is the full size distribution (from isolated words up to the giant component), followed by a closer look at the "small" components of size 9, 7, and 6.
+
+```python
+from collections import Counter
+
+size_counts = Counter(len(c) for c in components)
+sizes = sorted(size_counts)
+counts = [size_counts[s] for s in sizes]
+labels = [f"{s:,}" for s in sizes]
+max_size = max(sizes)
+colors = ["#ef4444" if s == max_size else "#60a5fa" for s in sizes]
+
+# 1. Bar chart of number of components per size (including the giant component)
+fig, ax = plt.subplots(figsize=(9, 4.5))
+bars = ax.bar(labels, counts, color=colors, edgecolor="#334155", linewidth=0.6)
+ax.set_yscale("log")
+ax.set_ylim(0.7, max(counts) * 2.5)
+ax.set_xlabel("Component size (number of words)")
+ax.set_ylabel("Number of components (log scale)")
+ax.set_title(f"Connected Component Size Distribution ({len(components):,} components total)")
+ax.grid(axis="y", linestyle="--", alpha=0.4)
+```
+
+![Connected Component Size Distribution](/assets/images/ordstige/component-size-distribution.png)
+
+![Small Connected Components](/assets/images/ordstige/small-connected-components.png)
+
+## Conclusion
+
+Looks like there are plenty of words to use for *ordstigen*. Do you want to play? You can check out [Wordle.global](https://wordle.global/da/ladder) or the Danish [partygames](https://partygames.dk/play/ordstigen).
+
+The full runnable notebook (including the interactive word-neighborhood explorer) is available in [cboisen/ordstige](https://github.com/cboisen/ordstige).
