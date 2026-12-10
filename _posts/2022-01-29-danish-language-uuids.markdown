@@ -1,8 +1,7 @@
 ---
 layout: post
-title:  "The Danish language and UUIDs"
-date:   2022-01-29 20:00:00 +0100
-categories: questions danish language
+title: "The Danish language and UUIDs"
+date: 2022-01-29 20:00:00 +0100
 excerpt: How many words in the danish language can you find in UUIDs?
 image: /assets/images/dansk-sprognaevn.svg
 ---
@@ -10,10 +9,10 @@ image: /assets/images/dansk-sprognaevn.svg
 I noticed that the UUID for a developer account I was prefixed with `cafe`. Showing the coincidence to a colleague, he asked "I wonder how many words of the danish language could be spelled using ABCDEF. I'm going to find out.
 
 ## The danish language
+
 I have a copy of the [danish dictionary 2019](https://dsn.dk/ordboeger/retskrivningsordbogen/) lying around (turns out you can get it for free if you ask nicely).
 
 First, let's load it as see what we have here.
-
 
 ```python
 import re
@@ -23,9 +22,6 @@ dictionary = pd.read_csv("RO2012 fuldformer 2019.txt", delimiter=";")
 
 dictionary
 ```
-
-
-
 
 <div>
 <style scoped>
@@ -40,6 +36,7 @@ dictionary
     .dataframe thead th {
         text-align: right;
     }
+
 </style>
 <table border="0" class="dataframe">
   <thead>
@@ -122,33 +119,25 @@ dictionary
 <p>412801 rows × 3 columns</p>
 </div>
 
-
-
-
 ```python
 dictionary.nunique()
 ```
-
-
-
 
     Grundform     64978
     Bøjning      388378
     Type             32
     dtype: int64
 
-
-
 It seems like there's around 65 thousand words in their base form in the dictionary, and some words are counted more than once. I guess they are listed for each meaning they might have, for example seas _have_ and to have _at have_.
 
 ## UUID
+
 The [format](https://en.wikipedia.org/wiki/Universally_unique_identifier#Format) of the textual representation of a UUID poses some limits on word length (32 hexadecimal digits, hyphens that split up the string into 8-4-4-4-12 and so on), I will count words in the dictionary that only consist of the following:
 
 1. Letters a, b, c, d, e & f
 2. Digits 0 through 9
 
 On to the query:
-
 
 ```python
 words = set(dictionary['Bøjning'].to_numpy())
@@ -164,9 +153,6 @@ for word in words:
 
 matched
 ```
-
-
-
 
     ['EA',
      'feed',
@@ -235,18 +221,10 @@ matched
      'A',
      'bad']
 
-
-
-
 ```python
 len(matched)
 ```
 
-
-
-
     66
-
-
 
 I guess the answer can almost fit on your screen. 66 words.

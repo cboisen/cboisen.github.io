@@ -1,8 +1,7 @@
 ---
 layout: post
-title:  "Ordstige: Five-letter word ladders in Danish"
-date:   2026-12-10 09:00:00 +0100
-categories: danish language algorithms
+title: "Ordstige: Five-letter word ladders in Danish"
+date: 2026-12-10 09:00:00 +0100
 excerpt: Exploring five-letter word ladders (ordstiger) in the Danish language by building a graph of 7,792 words.
 image: /assets/images/ordstige/mager-neighborhood.png
 ---
@@ -102,7 +101,7 @@ Graph built with 7,792 nodes and 24,001 edges
 
 ## 3. Connected Components & Word Degrees
 
-I'm curious — are all words connected, or do we have words that cannot be changed to any other word? (*Spoiler: plenty of words have no neighbor.*)
+I'm curious — are all words connected, or do we have words that cannot be changed to any other word? (_Spoiler: plenty of words have no neighbor._)
 
 ```python
 components = sorted(nx.connected_components(G), key=len, reverse=True)
@@ -142,17 +141,17 @@ Average degree       : 6.16
 Max degree           : 27
 ```
 
-| Word | Degree | Component ID | Component Size |
-| :--- | ---: | ---: | ---: |
-| `mager` | 27 | 0 | 6,576 |
-| `rager` | 27 | 0 | 6,576 |
-| `mages` | 26 | 0 | 6,576 |
+| Word    | Degree | Component ID | Component Size |
+| :------ | -----: | -----------: | -------------: |
+| `mager` |     27 |            0 |          6,576 |
+| `rager` |     27 |            0 |          6,576 |
+| `mages` |     26 |            0 |          6,576 |
 
 ## 4. Visualize a Word's Neighborhood
 
-So — almost 5 in 6 words can reach one another. Below are all the possible single-letter edits for the most "connected" word, *mager*.
+So — almost 5 in 6 words can reach one another. Below are all the possible single-letter edits for the most "connected" word, _mager_.
 
-Somewhat upsetting, 786 words have no neighbor, and therefore cannot be used in a game of *ordstige*.
+Somewhat upsetting, 786 words have no neighbor, and therefore cannot be used in a game of _ordstige_.
 
 ![1-Hop Neighborhood of 'mager' (27 neighbors)](/assets/images/ordstige/mager-neighborhood.png)
 <p class="img-text">1-hop neighborhood of "mager", with 27 direct single-letter neighbors.</p>
@@ -188,6 +187,6 @@ ax.grid(axis="y", linestyle="--", alpha=0.4)
 
 ## Conclusion
 
-Looks like there are plenty of words to use for *ordstigen*. Do you want to play? You can check out [Wordle.global](https://wordle.global/da/ladder) or the Danish [partygames](https://partygames.dk/play/ordstigen).
+Looks like there are plenty of words to use for _ordstigen_. Do you want to play? You can check out [Wordle.global](https://wordle.global/da/ladder) or the Danish [partygames](https://partygames.dk/play/ordstigen).
 
 The full runnable notebook (including the interactive word-neighborhood explorer) is available in [cboisen/ordstige](https://github.com/cboisen/ordstige).
