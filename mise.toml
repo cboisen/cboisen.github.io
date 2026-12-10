@@ -1,0 +1,16 @@
+[tools]
+ruby = "3.3"
+
+[tasks.install]
+description = "Install Ruby gems for Jekyll"
+run = "bundle check >/dev/null 2>&1 || bundle install"
+
+[tasks.serve]
+description = "Run the Jekyll site locally with live reload"
+depends = ["install"]
+run = "bundle exec jekyll serve --livereload"
+
+[tasks.build]
+description = "Build the static Jekyll site"
+depends = ["install"]
+run = "bundle exec jekyll build"

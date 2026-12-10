@@ -1,0 +1,86 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+header img {
+  border-radius: 8px;
+  max-width: 180px;
+}
+
+.post-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.post-list-item {
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.post-list-item:last-child {
+  border-bottom: none;
+}
+
+.post-date {
+  display: block;
+  font-size: 0.85em;
+  color: #727272;
+  margin-bottom: 0.2rem;
+}
+
+.post-title {
+  margin: 0 0 0.4rem 0;
+}
+
+.post-excerpt {
+  margin: 0;
+  color: #555;
+}
+
+/* Compatibility styles for migrated posts */
+.mdl-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+  align-items: flex-start;
+}
+
+.mdl-cell {
+  box-sizing: border-box;
+  flex: 1 1 200px;
+}
+
+.mdl-cell--4-col {
+  flex: 1 1 30%;
+}
+
+.mdl-cell--6-col {
+  flex: 1 1 45%;
+}
+
+.mdl-cell img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.img-text,
+.image-text {
+  font-size: 0.85em;
+  color: #727272;
+  text-align: center;
+  margin-top: 0.35rem;
+}
+
+iframe {
+  max-width: 100%;
+}
+
+table.dataframe {
+  display: block;
+  overflow-x: auto;
+  font-size: 0.85em;
+}
